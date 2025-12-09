@@ -1,0 +1,16 @@
+# 1. Thu muc phu thuoc (Dependencies)
+# Loai bo tat ca cac thu muc node_modules, du chung nam o backend, frontend, 
+# hay bat ky noi nao khac trong du an.
+**/node_modules
+
+# 2. File cau hinh nhay cam
+# Tuyet doi khong commit cac bien moi truong co chua key, mat khau CSDL.
+.env
+
+# 3. File da duoc Compile/Build (Khong can thiet cho viec theo doi phien ban)
+**/dist
+**/build
+*.log
+
+# 4. File he thong MacOS
+.DS_Store

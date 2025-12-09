@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AttendanceFlag {
+  PRESENT
+  ABSENT
+}
+
+model Teacher {
+  id                    Int      @id @default(autoincrement())
+  name                  String
+  email                 String   @unique
+  phone                 String?
+  subject               String
+  experience            Int?
+  ratePerStudentSession Decimal?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  classes               Class[]
+}
+
+model Student {
+  id             Int                 @id @default(autoincrement())
+  name           String
+  email          String?             // Không bắt buộc
+  phone          String?             // SĐT học sinh (nếu có)
+  parentPhone    String              // SĐT phụ huynh - bắt buộc
+  parentName     String?             // Tên phụ huynh
+  grade          String
+  dateOfBirth    DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  enrollments    Enrollment[]
+  attendances    StudentAttendance[]
+}
+
+model Class {
+  id                          Int          @id @default(autoincrement())
+  name                        String
+  description                 String?
+  teacherId                   Int
+  subject                     String
+  schedule                    String
+  maxStudents                 Int?
+  defaultStudentFeePerSession Decimal?
+  createdAt                   DateTime     @default(now())
+  updatedAt                   DateTime     @updatedAt
+  teacher                     Teacher      @relation(fields: [teacherId], references: [id])
+  enrollments                 Enrollment[]
+  sessions                    Session[]
+}
+
+model Enrollment {
+  id                   Int      @id @default(autoincrement())
+  studentId            Int
+  classId              Int
+  studentFeePerSession Decimal?
+  student              Student  @relation(fields: [studentId], references: [id])
+  class                Class    @relation(fields: [classId], references: [id])
+
+  @@unique([studentId, classId])
+}
+
+model Session {
+  id           Int                 @id @default(autoincrement())
+  classId      Int
+  taughtAt     DateTime
+  durationHour Decimal
+  class        Class               @relation(fields: [classId], references: [id])
+  attendances  StudentAttendance[]
+}
+
+model StudentAttendance {
+  id        Int            @id @default(autoincrement())
+  sessionId Int
+  studentId Int
+  flag      AttendanceFlag
+  session   Session        @relation(fields: [sessionId], references: [id])
+  student   Student        @relation(fields: [studentId], references: [id])
+
+  @@unique([sessionId, studentId])
+}
